@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1f5c3a">
+<title>Carapô</title>
+<link rel="stylesheet" href="style.css?v=17">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🂡</text></svg>">
+</head>
+<body>
+
+<!-- Entrada -->
+<section id="home" class="screen">
+  <h1>Carapô</h1>
+  <p class="sub">Banca russa, em família</p>
+  <label class="field">O teu nome
+    <input id="myName" maxlength="16" autocomplete="nickname" placeholder="ex.: Avó Rosa">
+  </label>
+  <button class="big" id="btnAI">🤖 Jogar contra o computador</button>
+  <label class="field acc">Precisão do computador: <b id="accVal">80%</b>
+    <input type="range" id="optAcc" min="10" max="100" step="5" value="80">
+    <small>Vê esta percentagem das jogadas que pode fazer; as outras deixa passar.</small>
+  </label>
+  <button class="big alt" id="btnInvite">👪 Convidar alguém</button>
+  <label class="check"><input type="checkbox" id="optHints"> Mostrar a verde para onde a carta pode ir</label>
+  <div id="gamesBox" hidden>
+    <h2>Jogos em curso</h2>
+    <ul id="gamesList"></ul>
+  </div>
+  <button class="link" id="btnRules1">Como se joga?</button>
+</section>
+
+<!-- Convite (anfitrião à espera) -->
+<section id="invite" class="screen" hidden>
+  <h2>Convite</h2>
+  <p>Mostra este código à outra pessoa ou envia-lhe o link.</p>
+  <div id="qr"></div>
+  <div class="linkrow"><input id="inviteUrl" readonly><button id="btnCopy">Copiar</button></div>
+  <button class="big" id="btnShare">📤 Enviar link</button>
+  <p id="inviteStatus" class="status">A ligar…</p>
+  <button class="link" id="btnInviteBack">← Voltar</button>
+</section>
+
+<!-- Entrar num jogo (convidado) -->
+<section id="join" class="screen" hidden>
+  <h2>Foste convidado para o Carapô</h2>
+  <label class="field">O teu nome
+    <input id="joinName" maxlength="16" autocomplete="nickname">
+  </label>
+  <button class="big" id="btnJoin">Entrar no jogo</button>
+  <p id="joinStatus" class="status"></p>
+  <button class="link" id="btnJoinBack">← Início</button>
+</section>
+
+<!-- Jogo -->
+<section id="game" class="screen" hidden>
+  <header class="bar">
+    <button id="btnMenu" aria-label="Menu">☰</button>
+    <div id="turnInfo"></div>
+    <span id="netDot" title="Ligação"></span>
+  </header>
+  <div id="board"></div>
+  <div id="msg"></div>
+  <button id="btnPass" hidden>Passar a vez</button>
+</section>
+
+<!-- Menu do jogo -->
+<dialog id="menu">
+  <button class="big" id="mInvite" hidden>📤 Mostrar convite</button>
+  <label class="check dark"><input type="checkbox" id="mHints"> Mostrar a verde para onde a carta pode ir</label>
+  <button class="big" id="mRules">📖 Regras</button>
+  <button class="big" id="mHome">🏠 Início</button>
+  <button class="big danger" id="mResign">🏳️ Desistir</button>
+  <button class="link" id="mClose">Fechar</button>
+</dialog>
+
+<!-- Fim -->
+<dialog id="end">
+  <h2 id="endTitle"></h2>
+  <button class="big" id="eAgain">🔁 Revanche</button>
+  <button class="link" id="eHome">Início</button>
+</dialog>
+
+<!-- Regras -->
+<dialog id="rules">
+  <h2>Como se joga</h2>
+  <p><b>Objetivo:</b> ser o primeiro a ficar sem cartas no <b>carapô</b>, no <b>monte</b> e no <b>descarte</b>.</p>
+  <p><b>Bases</b> (centro, 8 montes): cada fila é de um naipe, com duas bases lado a lado. Começam com o Ás e sobem até ao Rei. Servem aos dois.</p>
+  <p><b>Quem começa:</b> quem tiver a carta virada do carapô mais baixa.</p>
+  <p><b>Colunas</b> (4 de cada lado): descem com cores alternadas (8♥ sobre 9♠). Só se mexe a carta de fora. Uma coluna vazia aceita qualquer carta.</p>
+  <p><b>Na tua vez</b> joga-se da direita para a esquerda: podes jogar a carta de cima do teu carapô e as cartas de fora das colunas. Sem casa aberta, também podes jogar a carta de cima do teu <b>descarte</b> ou virar o <b>monte</b>. Com o carapô vazio, joga-se do descarte. Quando quiseres, toca no teu <b>monte</b> para virar uma carta. <b>Depois de virar, já não podes mexer no jogo:</b> só podes jogar essa carta (e depois continuar) ou pousá-la no teu <b>descarte</b>, e a vez passa.</p>
+  <p><b>Carregar:</b> podes pôr cartas no carapô ou no descarte do adversário, do mesmo naipe e um valor acima ou abaixo (6♣ sobre 7♣ ou 5♣). O <b>carapô</b> só se carrega quando há uma coluna vazia na mesa e depois de o dono já ter jogado pelo menos uma carta dele.</p>
+  <p><b>Casa aberta:</b> enquanto houver uma coluna vazia e tiveres cartas no carapô ou no descarte, não podes virar o monte — ocupa-a primeiro. Se só te resta o monte, podes virá-lo.</p>
+  <p><b>Como mexer:</b> toca numa carta e depois no destino, ou arrasta. Nas definições podes ligar a ajuda que mostra a verde os destinos possíveis. Toque duplo manda-a para as bases.</p>
+  <p>Quando o monte acaba, o descarte é virado e volta a ser monte.</p>
+  <button class="big" id="rClose">Percebi</button>
+</dialog>
+
+<div id="toast" hidden></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="engine.js?v=17"></script>
+<script src="cards.js?v=17"></script>
+<script>document.body.insertAdjacentHTML('afterbegin', CardArt.DEFS);</script>
+<script src="app.js?v=17"></script>
+</body>
+</html>
