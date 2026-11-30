@@ -328,7 +328,8 @@
       if (src[0] !== 'W' && !recent.includes(cid(c))) dsts.push('R' + opp, 'W' + opp); // carregar (nunca do próprio descarte)
       for (const d of dsts) {
         if (d[0] === 'K' && fromLen === 1 && !s.tab[+d.slice(1)].length) continue; // mudar uma carta sozinha de casa vazia para casa vazia
-        if (canMove(s, p, src, d) && sees()) out.push({ a: 'move', src, dst: d });
+        // um Ás que pode ir para o meio vê-se sempre, seja qual for a precisão
+        if (canMove(s, p, src, d) && ((d[0] === 'F' && c.r === 1) || sees())) out.push({ a: 'move', src, dst: d });
       }
     }
     return out;
@@ -352,6 +353,11 @@
     if (aiSeen.st !== st || aiSeen.turn !== p || st.seq < aiSeen.seq || (st.last && st.last.p !== p)) aiSeen = { st, turn: p, seq: st.seq, keys: new Set(), moves: 0, bestV: -Infinity };
     aiSeen.seq = st.seq;
     if (st.last && st.last.p === p && st.last.a === 'draw') aiSeen.bestV = -Infinity; // carta nova: nova referência
+    // Ás disponível vai logo para o meio (não depende da precisão)
+    for (const src of sources(st, p)) {
+      const c = top(st, src);
+      if (c && c.r === 1) for (let i = 0; i < 8; i++) if (canMove(st, p, src, 'F' + i)) return { a: 'move', src, dst: 'F' + i };
+    }
     const s = JSON.parse(JSON.stringify(st));
     const recent = st.players[p].atk || [];
     const base = evaluate(s, p);
